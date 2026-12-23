@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.Assume.assumeTrue
 
 /**
  * QCM and LMS against **real** responses.
@@ -36,10 +37,10 @@ class RealQcmAndLmsTest {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private fun fixture(name: String): String {
-        val stream = checkNotNull(javaClass.getResourceAsStream("/fixtures/$name.json")) {
-            "Missing fixture /fixtures/$name.json - run gen-fixtures.mjs / lms-dump.mjs"
-        }
-        return stream.bufferedReader().use { it.readText() }
+        // Real account data, so it is gitignored: skip these tests where it is absent.
+        val stream = javaClass.getResourceAsStream("/fixtures/$name.json")
+        assumeTrue("No fixture /fixtures/$name.json - run gen-fixtures.mjs / lms-dump.mjs", stream != null)
+        return stream!!.bufferedReader().use { it.readText() }
     }
 
     // ── QCM ─────────────────────────────────────────────────────────────────
@@ -173,10 +174,9 @@ class RealQcmAndLmsTest {
     }
 
     private fun fixtureHtml(name: String): String {
-        val stream = checkNotNull(javaClass.getResourceAsStream("/vtop-snapshots/$name")) {
-            "Missing /vtop-snapshots/$name - run lms-dump.mjs"
-        }
-        return stream.bufferedReader().use { it.readText() }
+        val stream = javaClass.getResourceAsStream("/vtop-snapshots/$name")
+        assumeTrue("Missing /vtop-snapshots/$name - run lms-dump.mjs", stream != null)
+        return stream!!.bufferedReader().use { it.readText() }
     }
 
     @Test
