@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.Assume.assumeTrue
 
 /**
  * The VTOP row/parse layer against **real** markup.
@@ -17,7 +18,8 @@ import kotlin.test.assertTrue
  * raw HTML is not the document the app sees, and reading it that way produced a wrong diagnosis
  * once already.
  *
- * The HTML itself is gitignored (it is someone's academic record). Regenerate with:
+ * The HTML and the fixtures are gitignored (they are someone's academic record), and these tests
+ * are skipped when the fixtures are absent. Regenerate with:
  *   node ../AmazeCC-API/scripts/vtop-dump.mjs      # re-scrape
  *   node ../AmazeCC-API/scripts/gen-fixtures.mjs    # re-derive fixtures
  */
@@ -25,10 +27,9 @@ class RealVtopParseTest {
 
     private fun fixture(name: String): String {
         val path = "/fixtures/$name.json"
-        val stream = checkNotNull(javaClass.getResourceAsStream(path)) {
-            "Missing fixture $path. Run gen-fixtures.mjs (needs the gitignored snapshots)."
-        }
-        return stream.bufferedReader().use { it.readText() }
+        val stream = javaClass.getResourceAsStream(path)
+        assumeTrue("No fixture $path. Run gen-fixtures.mjs (needs the gitignored snapshots).", stream != null)
+        return stream!!.bufferedReader().use { it.readText() }
     }
 
     // ── attendance ──────────────────────────────────────────────────────────

@@ -1,0 +1,29 @@
+name: Private data
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Private data check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look for private student data
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # After a force push the old commit may be gone: check the last commit.
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE="$HEAD^"
+          node tools/check-private-data.mjs "$BASE" "$HEAD"
